@@ -1,0 +1,45 @@
+name: Render Remotion Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Organize files into folders
+        run: |
+          mkdir -p src/components src/scenes src/data public/sfx scripts
+          mv -f index.ts Root.tsx Video.tsx theme.ts timing.ts src/ 2>/dev/null || true
+          mv -f Overlays.tsx Backgrounds.tsx util.ts Character.tsx Icons.tsx src/components/ 2>/dev/null || true
+          mv -f Scene*.tsx src/scenes/ 2>/dev/null || true
+          mv -f cues.ts caps.ts src/data/ 2>/dev/null || true
+          mv -f voice.mp3 Cartoon2.srt public/ 2>/dev/null || true
+          mv -f *.wav public/sfx/ 2>/dev/null || true
+          mv -f *.py scripts/ 2>/dev/null || true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Chrome dependencies for Remotion
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Render Video
+        run: npx remotion render src/index.ts out/video.mp4
+
+      - name: Upload Rendered Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-video
+          path: out/video.mp4
+          
