@@ -35,10 +35,11 @@ jobs:
           sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
 
       - name: Render Video
-        run: npx remotion render src/index.ts out/video.mp4
+        run: npx remotion render src/index.ts Main out/video.mp4
 
       - name: Upload Rendered Video
         uses: actions/upload-artifact@v4
         with:
           name: rendered-video
           path: out/video.mp4
+          
